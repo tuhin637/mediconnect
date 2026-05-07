@@ -476,3 +476,24 @@ WHERE link IN (
 -- ============================================================
 ALTER TABLE users
     ADD COLUMN IF NOT EXISTS remember_token VARCHAR(128) DEFAULT NULL COMMENT '"Remember Me" login token';
+
+    // ============================================================
+//  rtc_signals TABLE (এটা schema.sql এ যোগ করতে হবে)
+// ============================================================
+
+CREATE TABLE rtc_signals (
+    id          INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+    room_id     VARCHAR(100)    NOT NULL,
+    signal_type ENUM('offer','answer','candidate','chat','bye','end') NOT NULL,
+    payload     JSON            NOT NULL,
+    sender_role VARCHAR(20)     NOT NULL,
+    created_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    INDEX idx_room_id (room_id),
+    INDEX idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+ALTER TABLE prescriptions 
+ADD COLUMN status VARCHAR(50) DEFAULT 'active',
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;

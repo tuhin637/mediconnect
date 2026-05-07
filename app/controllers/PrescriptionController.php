@@ -3,8 +3,8 @@
 //  MediConnect BD — Prescription Controller
 //  File : app/controllers/PrescriptionController.php
 // ============================================================
-require_once ROOT_PATH . '/config/constants.php';
-require_once ROOT_PATH . '/config/database.php';
+if (!defined('ROOT_PATH')) require_once __DIR__ . '/../../config/constants.php';
+if (!defined('DB_HOST'))   require_once __DIR__ . '/../../config/database.php';
 
 class PrescriptionController {
 
@@ -72,8 +72,8 @@ class PrescriptionController {
 
         $prescId = db_insert(
             "INSERT INTO prescriptions
-                (appointment_id, doctor_id, patient_id, diagnosis, medicines, advice, follow_up_date, status)
-             VALUES (?,?,?,?,?,?,?,'active')",
+                (appointment_id, doctor_id, patient_id, diagnosis, medicines, advice, follow_up_date)
+             VALUES (?,?,?,?,?,?,?)",
             [$apptId, $doctorId, $appt['patient_id'], $diagnosis, $medsJson, $advice, $followUpVal]
         );
 
@@ -129,7 +129,7 @@ class PrescriptionController {
         }
 
         db_run(
-            "UPDATE prescriptions SET diagnosis=?, medicines=?, advice=?, follow_up_date=?, updated_at=NOW()
+            "UPDATE prescriptions SET diagnosis=?, medicines=?, advice=?, follow_up_date=?
              WHERE id = ?",
             [$diagnosis, json_encode($sanitizedMeds, JSON_UNESCAPED_UNICODE), $advice, $followUp ?: null, $prescId]
         );
@@ -312,5 +312,101 @@ class PrescriptionController {
 
         db_run("DELETE FROM prescriptions WHERE id = ?", [$prescId]);
         return true;
+    }
+}
+
+// ============================================================
+//  Request Handler — directly access করলে POST/GET handle করো
+// ============================================================
+if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'] ?? '')) {
+
+    // Login ও doctor role check
+    if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
+        header('Location: ' . APP_URL . '/auth/login.php'); exit;
+    }
+    if (($_SESSION['user_role'] ?? '') !== ROLE_DOCTOR) {
+        header('Location: ' . APP_URL . '/auth/login.php'); exit;
+    }
+
+    $userId   = (int)$_SESSION['user_id'];
+    $doctor   = db_row("SELECT id FROM doctors WHERE user_id = ?", [$userId]);
+    $doctorId = $doctor ? (int)$doctor['id'] : 0;
+
+    $action   = $_REQUEST['action'] ?? '';
+
+    // ── POST: create / update ──────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!verify_csrf()) {
+            set_flash(FLASH_ERROR, 'Invalid request.');
+            header('Location: ' . APP_URL . '/app/views/doctor/patients.php'); exit;
+        }
+
+        // medicines array build করো (form: medicines[0][name] format)
+        $rawMeds   = $_POST['medicines'] ?? [];
+        $medicines = [];
+        foreach ($rawMeds as $med) {
+            $name = trim($med['name'] ?? '');
+            if (!empty($name)) {
+                $medicines[] = [
+                    'name'        => $name,
+                    'dose'        => trim($med['dose']        ?? ''),
+                    'duration'    => trim($med['duration']    ?? ''),
+                    'timing'      => trim($med['instruction'] ?? ''),
+                    'instruction' => trim($med['instruction'] ?? ''),
+                ];
+            }
+        }
+
+        $data = [
+            'appointment_id' => (int)($_POST['appointment_id'] ?? 0),
+            'diagnosis'      => trim($_POST['diagnosis']       ?? ''),
+            'medicines'      => $medicines,
+            'advice'         => trim($_POST['advice']          ?? ''),
+            'follow_up_date' => $_POST['follow_up_date']       ?? '',
+        ];
+
+        $apptId = $data['appointment_id'];
+
+        if ($action === 'create') {
+            $result = PrescriptionController::create($doctorId, $data);
+            if ($result['success']) {
+                set_flash(FLASH_SUCCESS, '✅ Prescription সফলভাবে সংরক্ষিত হয়েছে।');
+                header('Location: ' . APP_URL . '/app/views/doctor/prescription.php?appt=' . $apptId); exit;
+            } else {
+                set_flash(FLASH_ERROR, 'সমস্যা হয়েছে: ' . implode(' ', $result['errors']));
+                header('Location: ' . APP_URL . '/app/views/doctor/prescription.php?appt=' . $apptId); exit;
+            }
+        } elseif ($action === 'update') {
+            $prescId = (int)($_POST['prescription_id'] ?? 0);
+            $result  = PrescriptionController::update($prescId, $doctorId, $data);
+            if ($result['success']) {
+                set_flash(FLASH_SUCCESS, '✅ Prescription আপডেট হয়েছে।');
+                header('Location: ' . APP_URL . '/app/views/doctor/prescription.php?appt=' . $apptId); exit;
+            } else {
+                set_flash(FLASH_ERROR, 'সমস্যা হয়েছে: ' . implode(' ', $result['errors']));
+                header('Location: ' . APP_URL . '/app/views/doctor/prescription.php?appt=' . $apptId); exit;
+            }
+        }
+
+        // Unknown action
+        header('Location: ' . APP_URL . '/app/views/doctor/patients.php'); exit;
+    }
+
+    // ── GET: view / pdf ────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $prescId = (int)($_GET['id'] ?? 0);
+
+        if ($action === 'view' && $prescId) {
+            $presc = PrescriptionController::getById($prescId, $userId, ROLE_DOCTOR);
+            if (!$presc) {
+                set_flash(FLASH_ERROR, 'Prescription পাওয়া যায়নি।');
+                header('Location: ' . APP_URL . '/app/views/doctor/patients.php'); exit;
+            }
+            // Redirect to prescription view page
+            header('Location: ' . APP_URL . '/app/views/doctor/prescription.php?appt=' . $presc['appointment_id']); exit;
+        }
+
+        // Default: patients page
+        header('Location: ' . APP_URL . '/app/views/doctor/patients.php'); exit;
     }
 }

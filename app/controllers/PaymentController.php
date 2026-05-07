@@ -4,8 +4,8 @@
 //  File : app/controllers/PaymentController.php
 //  Info : bKash, Nagad, SSLCommerz (card) + manual cash
 // ============================================================
-require_once ROOT_PATH . '/config/constants.php';
-require_once ROOT_PATH . '/config/database.php';
+if (!defined('ROOT_PATH')) require_once __DIR__ . '/../../config/constants.php';
+if (!defined('DB_HOST'))   require_once __DIR__ . '/../../config/database.php';
 
 class PaymentController {
 

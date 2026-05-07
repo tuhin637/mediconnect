@@ -297,7 +297,7 @@ async function handleSignal(sig) {
             break;
         case 'end':
             updateStatus('Call শেষ হয়েছে', 'secondary');
-            setTimeout(() => window.location.href = API_BASE + '/' + USER_ROLE + '/dashboard.php', 2000);
+            setTimeout(() => window.location.href = API_BASE + '/app/views/' + USER_ROLE + '/dashboard.php', 2000);
             break;
     }
 }
@@ -458,7 +458,7 @@ function endCall() {
     clearInterval(timerInterval);
     peerConnection?.close();
     localStream?.getTracks().forEach(t => t.stop());
-    window.location.href = API_BASE + '/' + USER_ROLE + '/dashboard.php?call_ended=1';
+    window.location.href = API_BASE + '/app/views/' + USER_ROLE + '/dashboard.php?call_ended=1';
 }
 
 window.addEventListener('beforeunload', () => {

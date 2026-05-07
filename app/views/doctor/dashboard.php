@@ -6,8 +6,30 @@
 require_once '../../../config/constants.php';
 require_once '../../../config/database.php';
 
-require_login();
-require_role(ROLE_DOCTOR);
+// ── Session Debug (APP_DEBUG mode-এ দেখাবে, production-এ নিজে সরাও) ──
+if (defined('APP_DEBUG') && APP_DEBUG) {
+    error_log('[Dashboard] session_id=' . session_id() . ' user_id=' . ($_SESSION['user_id'] ?? 'NONE') . ' role=' . ($_SESSION['user_role'] ?? 'NONE'));
+}
+
+// Session নেই → login এ পাঠাও (header already sent হওয়ার আগে)
+if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    header('Location: ' . APP_URL . '/auth/login.php');
+    exit;
+}
+
+// Role check
+if (($_SESSION['user_role'] ?? '') !== ROLE_DOCTOR) {
+    $role = $_SESSION['user_role'] ?? '';
+    if ($role && in_array($role, ['patient', 'admin'])) {
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+        header('Location: ' . APP_URL . '/app/views/' . $role . '/dashboard.php');
+    } else {
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+        header('Location: ' . APP_URL . '/auth/login.php');
+    }
+    exit;
+}
 
 $userId   = (int)$_SESSION['user_id'];
 
@@ -20,8 +42,8 @@ $doctor = db_row(
 );
 
 if (!$doctor) {
-    set_flash('error', 'Doctor profile পাওয়া যায়নি।');
-    redirect(APP_URL . '/auth/login.php');
+    set_flash(FLASH_ERROR, 'Doctor profile পাওয়া যায়নি।');
+    redirect('/auth/login.php');
 }
 
 $doctorId = (int)$doctor['id'];
@@ -648,6 +670,8 @@ $pageTitle = 'Doctor Dashboard';
     .st-pending::before   { background: var(--amber); }
     .st-confirmed { background: var(--emerald-light); color: #065f46; }
     .st-confirmed::before { background: var(--emerald); }
+    .st-ongoing   { background: #dbeafe;               color: #1e40af; }
+    .st-ongoing::before   { background: #3b82f6; }
     .st-done      { background: #f1f5f9;               color: var(--text-2); }
     .st-done::before      { background: var(--text-3); }
     .st-cancelled { background: var(--rose-light);    color: #9f1239; }
@@ -1081,8 +1105,8 @@ $pageTitle = 'Doctor Dashboard';
                     </div>
                     <?php else: ?>
                     <?php
-                    $sClass = ['pending'=>'st-pending','confirmed'=>'st-confirmed','done'=>'st-done','cancelled'=>'st-cancelled'];
-                    $sLabel = ['pending'=>'অপেক্ষায়','confirmed'=>'নিশ্চিত','done'=>'সম্পন্ন','cancelled'=>'বাতিল'];
+                    $sClass = ['pending'=>'st-pending','confirmed'=>'st-confirmed','ongoing'=>'st-ongoing','done'=>'st-done','cancelled'=>'st-cancelled'];
+                    $sLabel = ['pending'=>'অপেক্ষায়','confirmed'=>'নিশ্চিত','ongoing'=>'চলছে','done'=>'সম্পন্ন','cancelled'=>'বাতিল'];
                     ?>
                     <?php foreach ($todayAppts as $appt): ?>
                     <div class="appt-row">
@@ -1122,7 +1146,7 @@ $pageTitle = 'Doctor Dashboard';
                                 <i class="fa-solid fa-check"></i> নিশ্চিত করুন
                             </button>
                             <?php endif; ?>
-                            <?php if (in_array($appt['status'], ['confirmed','done'])): ?>
+                            <?php if (in_array($appt['status'], ['confirmed','ongoing','done'])): ?>
                             <a href="<?= APP_URL ?>/app/views/doctor/prescription.php?appt=<?= $appt['id'] ?>" class="act-btn act-rx">
                                 <i class="fa-solid fa-file-pen"></i> প্রেসক্রিপশন
                             </a>
@@ -1192,8 +1216,8 @@ $pageTitle = 'Doctor Dashboard';
                 </div>
                 <div class="mc-card-body">
                     <?php
-                    $sClass = ['pending'=>'st-pending','confirmed'=>'st-confirmed','done'=>'st-done','cancelled'=>'st-cancelled'];
-                    $sLabel = ['pending'=>'অপেক্ষায়','confirmed'=>'নিশ্চিত','done'=>'সম্পন্ন','cancelled'=>'বাতিল'];
+                    $sClass = ['pending'=>'st-pending','confirmed'=>'st-confirmed','ongoing'=>'st-ongoing','done'=>'st-done','cancelled'=>'st-cancelled'];
+                    $sLabel = ['pending'=>'অপেক্ষায়','confirmed'=>'নিশ্চিত','ongoing'=>'চলছে','done'=>'সম্পন্ন','cancelled'=>'বাতিল'];
                     foreach ($upcomingAppts as $appt): ?>
                     <div class="upcoming-row">
                         <img src="<?= AVATAR_URL ?>/<?= h($appt['patient_avatar'] ?? 'default-avatar.png') ?>"

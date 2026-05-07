@@ -60,7 +60,7 @@ if (session_status() === PHP_SESSION_NONE) {
         'path'     => '/',
         'secure'   => false,
         'httponly' => true,
-        'samesite' => 'Strict'
+        'samesite' => 'Lax'              // Strict→Lax: redirect-এ cookie পাঠায়
     ]);
     session_start();
 }
@@ -247,17 +247,26 @@ function is_role(string $role): bool {
 
 function require_login(string $redirect = '/auth/login.php'): void {
     if (!is_logged_in()) {
-        set_flash(FLASH_WARNING, 'Please login to continue.');
-        header('Location: ' . APP_URL . $redirect);
-        exit;
+        set_flash(FLASH_WARNING, 'Login করো।');
+        // Loop ঠেকাতে: যদি ইতোমধ্যে login page-এ থাকি তাহলে redirect করব না
+        if (strpos($_SERVER['REQUEST_URI'] ?? '', '/auth/login.php') === false) {
+            header('Location: ' . APP_URL . $redirect);
+            exit;
+        }
+        return;
     }
 }
 
 function require_role(string $role): void {
     require_login();
     if (!is_role($role)) {
-        set_flash(FLASH_ERROR, 'You do not have permission to access this page.');
-        header('Location: ' . APP_URL . '/public/index.php');
+        // Wrong role হলে সেই role-এর নিজের dashboard-এ পাঠাও (loop ঠেকায়)
+        $userRole = $_SESSION['user_role'] ?? null;
+        if ($userRole) {
+            header('Location: ' . APP_URL . '/app/views/' . $userRole . '/dashboard.php');
+        } else {
+            header('Location: ' . APP_URL . '/auth/login.php');
+        }
         exit;
     }
 }
@@ -267,6 +276,10 @@ function h(mixed $value): string {
 }
 
 function redirect(string $path): never {
+    // Redirect আগে session disk-এ save করো (XAMPP race condition fix)
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     header('Location: ' . APP_URL . $path);
     exit;
 }

@@ -13,7 +13,7 @@ $patientId = (int)$_SESSION['user_id'];
 $doctorId  = (int)($_GET['doctor'] ?? 0);
 
 if (!$doctorId) {
-    redirect(APP_URL . '/public/doctors.php');
+    redirect('/public/doctors.php');
 }
 
 // Doctor info
@@ -27,7 +27,7 @@ $doctor = db_row(
 
 if (!$doctor) {
     set_flash('error', 'ডাক্তার পাওয়া যায়নি।');
-    redirect(APP_URL . '/public/doctors.php');
+    redirect('/public/doctors.php');
 }
 
 // Doctor schedules
