@@ -1,0 +1,688 @@
+/* ============================================================
+   MediConnect BD — WebRTC Video Call Room Styles
+   File    : public/assets/css/rtc.css
+   Info    : Video call UI — dark theme, medical professional
+   ============================================================ */
+
+/* ── Base & Variables ───────────────────────────────────────── */
+:root {
+    --rtc-bg:          #0a0e1a;
+    --rtc-surface:     #111827;
+    --rtc-surface2:    #1c2536;
+    --rtc-border:      rgba(255,255,255,0.08);
+    --rtc-primary:     #3b82f6;
+    --rtc-primary-hov: #2563eb;
+    --rtc-danger:      #ef4444;
+    --rtc-danger-hov:  #dc2626;
+    --rtc-success:     #22c55e;
+    --rtc-warning:     #f59e0b;
+    --rtc-text:        #f1f5f9;
+    --rtc-muted:       #94a3b8;
+    --rtc-radius:      12px;
+    --rtc-shadow:      0 4px 24px rgba(0,0,0,.5);
+    --ctrl-size:       52px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: var(--rtc-bg);
+    color: var(--rtc-text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+}
+
+
+/* ── Layout ─────────────────────────────────────────────────── */
+.rtc-wrapper {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100vh;
+    position: relative;
+}
+
+
+/* ── Top Bar ─────────────────────────────────────────────────── */
+.rtc-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: var(--rtc-surface);
+    border-bottom: 1px solid var(--rtc-border);
+    z-index: 10;
+}
+
+.rtc-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--rtc-primary);
+}
+
+.rtc-topbar-brand i { font-size: 1.2rem; }
+
+.rtc-timer {
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--rtc-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rtc-timer .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--rtc-success);
+    animation: pulse-dot 1.5s infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: .4; transform: scale(.8); }
+}
+
+.rtc-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rtc-badge {
+    font-size: .75rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: .03em;
+}
+
+.rtc-badge.doctor  { background: rgba(59,130,246,.15); color: var(--rtc-primary); border: 1px solid rgba(59,130,246,.3); }
+.rtc-badge.patient { background: rgba(34,197,94,.12);  color: var(--rtc-success); border: 1px solid rgba(34,197,94,.3); }
+
+
+/* ── Video Stage ─────────────────────────────────────────────── */
+.rtc-stage {
+    display: grid;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ─ 1 person (waiting) ─ */
+.rtc-stage.solo {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+}
+
+/* ─ 2 people (call active) ─ */
+.rtc-stage.duo {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+/* ─ Screenshare ─ */
+.rtc-stage.screenshare {
+    grid-template-columns: 3fr 1fr;
+    gap: 4px;
+}
+
+.rtc-stage.screenshare .rtc-video-tile:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+}
+
+
+/* ── Video Tile ──────────────────────────────────────────────── */
+.rtc-video-tile {
+    position: relative;
+    background: var(--rtc-surface2);
+    overflow: hidden;
+    border-radius: 4px;
+}
+
+.rtc-video-tile video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.rtc-video-tile.local video { transform: scaleX(-1); } /* mirror */
+
+/* Avatar placeholder (when video off) */
+.rtc-avatar-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--rtc-surface2);
+}
+
+.rtc-avatar-placeholder img {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 3px solid var(--rtc-border);
+    object-fit: cover;
+}
+
+.rtc-avatar-placeholder .rtc-name {
+    font-size: .9rem;
+    color: var(--rtc-muted);
+}
+
+/* Tile label */
+.rtc-tile-label {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(4px);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: .78rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rtc-tile-label .muted-icon { color: var(--rtc-danger); font-size: .8rem; }
+
+/* Tile quality indicator */
+.rtc-quality {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+}
+
+.rtc-quality span {
+    display: block;
+    width: 3px;
+    background: var(--rtc-success);
+    border-radius: 1px;
+    transition: height .3s, background .3s;
+}
+
+.rtc-quality span:nth-child(1) { height: 4px;  }
+.rtc-quality span:nth-child(2) { height: 7px;  }
+.rtc-quality span:nth-child(3) { height: 10px; }
+.rtc-quality span:nth-child(4) { height: 14px; }
+
+.rtc-quality.poor span  { background: var(--rtc-danger);  }
+.rtc-quality.fair span  { background: var(--rtc-warning); }
+.rtc-quality.good span  { background: var(--rtc-success); }
+
+
+/* ── PiP (Picture in Picture) — Local small tile ────────────── */
+.rtc-pip {
+    position: absolute;
+    bottom: 100px;
+    right: 20px;
+    width: 160px;
+    height: 110px;
+    border-radius: var(--rtc-radius);
+    overflow: hidden;
+    border: 2px solid var(--rtc-border);
+    box-shadow: var(--rtc-shadow);
+    cursor: move;
+    z-index: 20;
+    transition: width .2s, height .2s;
+}
+
+.rtc-pip:hover { width: 200px; height: 138px; }
+
+.rtc-pip video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+
+/* ── Waiting Screen ──────────────────────────────────────────── */
+.rtc-waiting {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: var(--rtc-bg);
+    z-index: 5;
+}
+
+.rtc-waiting-avatar {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    border: 3px solid var(--rtc-primary);
+    object-fit: cover;
+    animation: ring-pulse 2s infinite;
+}
+
+@keyframes ring-pulse {
+    0%, 100% { box-shadow: 0 0 0 0   rgba(59,130,246,.4); }
+    50%       { box-shadow: 0 0 0 16px rgba(59,130,246,0); }
+}
+
+.rtc-waiting h3 { font-size: 1.2rem; font-weight: 700; }
+.rtc-waiting p  { font-size: .9rem; color: var(--rtc-muted); }
+
+.rtc-dots span {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--rtc-primary);
+    margin: 0 3px;
+    animation: bounce 1.2s infinite;
+}
+.rtc-dots span:nth-child(2) { animation-delay: .2s; }
+.rtc-dots span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0);   opacity: .4; }
+    50%       { transform: translateY(-8px); opacity: 1; }
+}
+
+
+/* ── Controls Bar ────────────────────────────────────────────── */
+.rtc-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px 20px;
+    background: var(--rtc-surface);
+    border-top: 1px solid var(--rtc-border);
+    z-index: 10;
+    flex-wrap: wrap;
+}
+
+.rtc-btn {
+    width: var(--ctrl-size);
+    height: var(--ctrl-size);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: transform .15s, background .2s;
+    position: relative;
+}
+
+.rtc-btn:hover  { transform: scale(1.08); }
+.rtc-btn:active { transform: scale(.94); }
+
+/* Tooltip */
+.rtc-btn::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,.85);
+    color: #fff;
+    font-size: .72rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s;
+}
+.rtc-btn:hover::after { opacity: 1; }
+
+/* Default (grey) */
+.rtc-btn.default    { background: var(--rtc-surface2); color: var(--rtc-text); border: 1px solid var(--rtc-border); }
+.rtc-btn.default:hover { background: #2d3a52; }
+
+/* Active (blue) */
+.rtc-btn.active     { background: var(--rtc-primary); color: #fff; }
+.rtc-btn.active:hover { background: var(--rtc-primary-hov); }
+
+/* Muted / Off (red tone) */
+.rtc-btn.off        { background: rgba(239,68,68,.15); color: var(--rtc-danger); border: 1px solid rgba(239,68,68,.3); }
+.rtc-btn.off:hover  { background: rgba(239,68,68,.25); }
+
+/* End call */
+.rtc-btn.end-call   { background: var(--rtc-danger); color: #fff; width: 60px; height: 60px; font-size: 1.3rem; }
+.rtc-btn.end-call:hover { background: var(--rtc-danger-hov); }
+
+
+/* ── Chat Sidebar ────────────────────────────────────────────── */
+.rtc-chat {
+    position: fixed;
+    top: 0; right: 0;
+    width: 320px;
+    height: 100vh;
+    background: var(--rtc-surface);
+    border-left: 1px solid var(--rtc-border);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform .3s ease;
+    z-index: 30;
+}
+
+.rtc-chat.open { transform: translateX(0); }
+
+.rtc-chat-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--rtc-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: .95rem;
+}
+
+.rtc-chat-close {
+    background: none; border: none; color: var(--rtc-muted);
+    cursor: pointer; font-size: 1.1rem;
+    padding: 4px 8px; border-radius: 6px;
+}
+.rtc-chat-close:hover { background: var(--rtc-surface2); color: var(--rtc-text); }
+
+.rtc-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+}
+
+.rtc-chat-messages::-webkit-scrollbar { width: 4px; }
+.rtc-chat-messages::-webkit-scrollbar-track { background: transparent; }
+.rtc-chat-messages::-webkit-scrollbar-thumb { background: var(--rtc-border); border-radius: 4px; }
+
+/* Message bubbles */
+.rtc-msg {
+    max-width: 85%;
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: .85rem;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.rtc-msg.incoming {
+    align-self: flex-start;
+    background: var(--rtc-surface2);
+    border-bottom-left-radius: 4px;
+}
+
+.rtc-msg.outgoing {
+    align-self: flex-end;
+    background: var(--rtc-primary);
+    border-bottom-right-radius: 4px;
+}
+
+.rtc-msg-meta {
+    font-size: .7rem;
+    color: var(--rtc-muted);
+    margin-top: 2px;
+}
+.rtc-msg.outgoing .rtc-msg-meta { text-align: right; color: rgba(255,255,255,.6); }
+
+/* System message */
+.rtc-msg.system {
+    align-self: center;
+    background: rgba(255,255,255,.05);
+    color: var(--rtc-muted);
+    font-size: .78rem;
+    border-radius: 20px;
+    padding: 5px 14px;
+    text-align: center;
+}
+
+.rtc-chat-input-area {
+    padding: 12px 14px;
+    border-top: 1px solid var(--rtc-border);
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.rtc-chat-input {
+    flex: 1;
+    background: var(--rtc-surface2);
+    border: 1px solid var(--rtc-border);
+    border-radius: 20px;
+    padding: 8px 14px;
+    color: var(--rtc-text);
+    font-size: .88rem;
+    outline: none;
+    resize: none;
+    max-height: 80px;
+    overflow-y: auto;
+    line-height: 1.4;
+}
+
+.rtc-chat-input::placeholder { color: var(--rtc-muted); }
+.rtc-chat-input:focus { border-color: var(--rtc-primary); }
+
+.rtc-chat-send {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--rtc-primary);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .9rem;
+    flex-shrink: 0;
+    transition: background .2s;
+}
+.rtc-chat-send:hover { background: var(--rtc-primary-hov); }
+
+
+/* ── Participants Panel ───────────────────────────────────────── */
+.rtc-participants {
+    position: fixed;
+    top: 60px; left: 20px;
+    background: var(--rtc-surface);
+    border: 1px solid var(--rtc-border);
+    border-radius: var(--rtc-radius);
+    padding: 14px;
+    min-width: 220px;
+    box-shadow: var(--rtc-shadow);
+    display: none;
+    z-index: 25;
+}
+
+.rtc-participants.show { display: block; }
+
+.rtc-participants h4 {
+    font-size: .82rem;
+    color: var(--rtc-muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 12px;
+}
+
+.rtc-participant-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--rtc-border);
+}
+
+.rtc-participant-item:first-of-type { border-top: none; }
+
+.rtc-participant-item img {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.rtc-participant-info { flex: 1; }
+.rtc-participant-info .p-name { font-size: .85rem; font-weight: 600; }
+.rtc-participant-info .p-role { font-size: .75rem; color: var(--rtc-muted); }
+
+.rtc-participant-icons {
+    display: flex;
+    gap: 6px;
+    font-size: .8rem;
+    color: var(--rtc-muted);
+}
+
+.rtc-participant-icons .muted { color: var(--rtc-danger); }
+
+
+/* ── Screen Share Overlay ────────────────────────────────────── */
+.rtc-screenshare-banner {
+    position: absolute;
+    top: 10px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--rtc-warning);
+    color: #000;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: 5px 16px;
+    border-radius: 20px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
+/* ── Recording Indicator ─────────────────────────────────────── */
+.rtc-recording {
+    position: absolute;
+    top: 14px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(239,68,68,.9);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 20px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    display: none;
+}
+
+.rtc-recording.active { display: flex; }
+
+.rec-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+
+/* ── Toast Notifications ─────────────────────────────────────── */
+.rtc-toasts {
+    position: fixed;
+    bottom: 90px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 50;
+    pointer-events: none;
+    align-items: center;
+}
+
+.rtc-toast {
+    background: rgba(0,0,0,.85);
+    backdrop-filter: blur(8px);
+    color: var(--rtc-text);
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: .83rem;
+    animation: toast-in .3s ease, toast-out .3s ease 2.7s forwards;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--rtc-border);
+}
+
+@keyframes toast-in  { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toast-out { from { opacity: 1; } to { opacity: 0; } }
+
+
+/* ── Connection Error ─────────────────────────────────────────── */
+.rtc-error-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    display: none;
+}
+
+.rtc-error-overlay.show { display: flex; }
+
+.rtc-error-card {
+    background: var(--rtc-surface);
+    border: 1px solid var(--rtc-border);
+    border-radius: var(--rtc-radius);
+    padding: 32px;
+    text-align: center;
+    max-width: 360px;
+    width: 90%;
+}
+
+.rtc-error-card .err-icon { font-size: 3rem; color: var(--rtc-danger); margin-bottom: 14px; }
+.rtc-error-card h3 { margin-bottom: 8px; }
+.rtc-error-card p  { color: var(--rtc-muted); font-size: .9rem; margin-bottom: 20px; }
+
+.rtc-retry-btn {
+    background: var(--rtc-primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+}
+.rtc-retry-btn:hover { background: var(--rtc-primary-hov); }
+
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .rtc-stage.duo { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    .rtc-stage.screenshare { grid-template-columns: 1fr; }
+
+    .rtc-pip { width: 110px; height: 76px; bottom: 80px; right: 10px; }
+    .rtc-pip:hover { width: 110px; height: 76px; }
+
+    .rtc-chat { width: 100%; }
+
+    .rtc-controls { gap: 8px; padding: 12px; }
+    --ctrl-size: 44px;
+
+    .rtc-btn { width: 44px; height: 44px; font-size: .95rem; }
+    .rtc-btn.end-call { width: 52px; height: 52px; }
+}

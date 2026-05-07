@@ -1,0 +1,67 @@
+# ============================================================
+#  MediConnect BD — Environment Variables
+#  File    : .env
+#  ⚠️  এই ফাইল কখনো Git-এ push করবে না! .gitignore এ রাখো।
+# ============================================================
+
+
+# ── APP ──────────────────────────────────────────────────────
+APP_URL=http://localhost/mediconnect
+APP_DEBUG=true
+APP_TIMEZONE=Asia/Dhaka
+
+
+# ── DATABASE ─────────────────────────────────────────────────
+DB_HOST=localhost
+DB_NAME=mediconnect_db
+DB_USER=root
+DB_PASS=
+
+
+# ── BKASH PAYMENT GATEWAY ────────────────────────────────────
+# Sandbox (test) credentials — production এ real credentials দাও
+BKASH_APP_KEY=your_bkash_app_key
+BKASH_APP_SECRET=your_bkash_app_secret
+BKASH_USERNAME=your_bkash_username
+BKASH_PASSWORD=your_bkash_password
+# BKASH_BASE_URL is set in constants.php (sandbox by default)
+
+
+# ── SSLCOMMERZ PAYMENT ───────────────────────────────────────
+SSL_STORE_ID=your_store_id
+SSL_STORE_PASS=your_store_pass
+
+
+# ── MAIL (SMTP / Gmail) ──────────────────────────────────────
+# Gmail এ "App Password" তৈরি করো: myaccount.google.com/security
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USER=your_email@gmail.com
+MAIL_PASS=your_gmail_app_password
+MAIL_FROM_NAME=MediConnect BD
+MAIL_ENCRYPTION=tls
+
+
+# ── SMS / OTP (Twilio) ───────────────────────────────────────
+# Twilio account: https://www.twilio.com
+TWILIO_SID=your_twilio_account_sid
+TWILIO_TOKEN=your_twilio_auth_token
+TWILIO_PHONE=+1234567890
+
+
+# ── WEBRTC — TURN SERVER ─────────────────────────────────────
+# Free TURN server: coturn বা Metered.ca ব্যবহার করো
+TURN_URL=turn:your-turn-server.com:3478
+TURN_USER=turnuser
+TURN_PASS=turnpassword
+
+
+# ── SECURITY ─────────────────────────────────────────────────
+# php artisan key:generate এর মতো — random 32+ char string দাও
+APP_SECRET_KEY=change_this_to_a_random_secret_key_32chars
+
+
+# ── AGORA (Video Call Alternative) ───────────────────────────
+# WebRTC এর বদলে Agora.io ব্যবহার করতে চাইলে
+# AGORA_APP_ID=your_agora_app_id
+# AGORA_APP_CERTIFICATE=your_agora_certificate

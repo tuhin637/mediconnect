@@ -1,0 +1,294 @@
+/* ============================================================
+   MediConnect BD — Auth Pages CSS
+   File : public/assets/css/auth.css
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+:root {
+  --primary:       #0d6efd;
+  --primary-dark:  #0a58ca;
+  --success:       #198754;
+  --danger:        #dc3545;
+  --warning:       #ffc107;
+  --info:          #0dcaf0;
+  --bg-gradient:   linear-gradient(135deg, #e8f4fd 0%, #f0faf8 50%, #eef6ff 100%);
+  --card-bg:       #ffffff;
+  --border-color:  #dee2e6;
+  --text-muted:    #6c757d;
+  --shadow:        0 10px 40px rgba(13, 110, 253, 0.12);
+  --radius:        16px;
+  --transition:    all 0.25s ease;
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body.auth-body {
+  font-family: 'Hind Siliguri', 'Poppins', sans-serif;
+  background: var(--bg-gradient);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Decorative background blobs */
+body.auth-body::before,
+body.auth-body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+body.auth-body::before {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(13,110,253,0.08) 0%, transparent 70%);
+  top: -100px; left: -100px;
+  animation: blobFloat 8s ease-in-out infinite;
+}
+body.auth-body::after {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(25,135,84,0.08) 0%, transparent 70%);
+  bottom: -80px; right: -80px;
+  animation: blobFloat 10s ease-in-out infinite reverse;
+}
+
+@keyframes blobFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%       { transform: translate(20px, 20px) scale(1.05); }
+}
+
+/* ── Wrapper & Card ── */
+.auth-wrapper {
+  width: 100%;
+  max-width: 460px;
+  position: relative;
+  z-index: 1;
+  animation: cardAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes cardAppear {
+  from { opacity: 0; transform: translateY(30px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.auth-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 40px 36px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(13,110,253,0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Top accent line */
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), #36b9cc, var(--success));
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* ── Logo ── */
+.auth-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.auth-logo i {
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--primary), var(--success));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.auth-logo span {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary), var(--success));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.3px;
+}
+
+/* ── Titles ── */
+.auth-title {
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #212529;
+  margin-bottom: 4px;
+}
+.auth-subtitle {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 24px;
+}
+.auth-subtitle a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+.auth-subtitle a:hover { text-decoration: underline; }
+
+/* ── Form Labels ── */
+.form-label {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #495057;
+  margin-bottom: 6px;
+}
+
+/* ── Input Groups ── */
+.input-group-text {
+  background: #f8f9fa;
+  border-color: var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.form-control {
+  border-color: var(--border-color);
+  font-size: 0.95rem;
+  padding: 10px 14px;
+  transition: var(--transition);
+  font-family: 'Hind Siliguri', sans-serif;
+}
+.form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(13,110,253,0.12);
+}
+.form-control.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(220,53,69,0.12);
+}
+
+/* ── Auth Button ── */
+.auth-btn {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), #0a58ca);
+  border: none;
+  letter-spacing: 0.3px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.auth-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background 0.2s;
+}
+.auth-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(13,110,253,0.35);
+}
+.auth-btn:hover::after { background: rgba(255,255,255,0.08); }
+.auth-btn:active { transform: translateY(0); }
+
+/* ── Role Toggle ── */
+.role-toggle {
+  display: flex;
+  gap: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--border-color);
+}
+.role-toggle .btn-check + label {
+  border-radius: 0;
+  border: none;
+  padding: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+.role-toggle .btn-check:checked + label.btn-outline-primary {
+  background: linear-gradient(135deg, var(--primary), #0a58ca);
+  color: white;
+}
+.role-toggle .btn-check:checked + label.btn-outline-success {
+  background: linear-gradient(135deg, var(--success), #0f6742);
+  color: white;
+}
+
+/* ── Divider ── */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+}
+
+/* ── Alert styles override ── */
+.alert {
+  border-radius: 10px;
+  font-size: 0.9rem;
+  border: none;
+  margin-bottom: 16px;
+}
+.alert-danger  { background: #fff5f5; color: #c0392b; }
+.alert-success { background: #f0fff4; color: #1a7f4b; }
+.alert-warning { background: #fffbf0; color: #a16207; }
+.alert-info    { background: #f0f9ff; color: #0369a1; }
+
+/* ── Password strength ── */
+.progress { border-radius: 4px; background: #e9ecef; }
+.progress-bar { transition: width 0.4s ease, background-color 0.3s; border-radius: 4px; }
+
+/* ── Remember me checkbox ── */
+.form-check-input:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* ── Invalid feedback ── */
+.invalid-feedback { font-size: 0.8rem; }
+
+/* ── Outline btn override ── */
+.btn-outline-secondary {
+  border-color: var(--border-color);
+  color: var(--text-muted);
+  border-radius: 0 8px 8px 0 !important;
+}
+.btn-outline-secondary:hover { background: #f8f9fa; }
+
+/* ── OTP inputs ── */
+.otp-inputs input {
+  transition: var(--transition);
+  font-family: 'Poppins', sans-serif;
+}
+.otp-inputs input:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(13,110,253,0.15);
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .auth-card { padding: 28px 20px; }
+  .auth-logo span { font-size: 1.3rem; }
+  .auth-title { font-size: 1.15rem; }
+}
