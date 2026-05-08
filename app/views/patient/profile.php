@@ -237,6 +237,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['avatar'])) {
                             <form method="POST">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="update_profile" value="1">
+                                <!-- Preserve health fields so they are not lost on personal info tab save -->
+                                <input type="hidden" name="weight_kg"               value="<?= h($record['weight_kg'] ?? '') ?>">
+                                <input type="hidden" name="height_cm"               value="<?= h($record['height_cm'] ?? '') ?>">
+                                <input type="hidden" name="allergies"               value="<?= h($record['allergies'] ?? '') ?>">
+                                <input type="hidden" name="chronic_diseases"        value="<?= h($record['chronic_diseases'] ?? '') ?>">
+                                <input type="hidden" name="current_meds"            value="<?= h($record['current_meds'] ?? '') ?>">
+                                <input type="hidden" name="emergency_contact_name"  value="<?= h($record['emergency_contact_name'] ?? '') ?>">
+                                <input type="hidden" name="emergency_contact_phone" value="<?= h($record['emergency_contact_phone'] ?? '') ?>">
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label small fw-medium">পূর্ণ নাম <span class="text-danger">*</span></label>
@@ -301,9 +309,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['avatar'])) {
                             <form method="POST">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="update_profile" value="1">
-                                <!-- Copy basic info hidden -->
-                                <input type="hidden" name="name" value="<?= h($user['name']) ?>">
-                                <input type="hidden" name="phone" value="<?= h($user['phone']) ?>">
+                                <!-- Copy basic info hidden so they are not lost on health tab save -->
+                                <input type="hidden" name="name"          value="<?= h($user['name']) ?>">
+                                <input type="hidden" name="phone"         value="<?= h($user['phone']) ?>">
+                                <input type="hidden" name="gender"        value="<?= h($user['gender'] ?? '') ?>">
+                                <input type="hidden" name="date_of_birth" value="<?= h($user['date_of_birth'] ?? '') ?>">
+                                <input type="hidden" name="blood_group"   value="<?= h($user['blood_group'] ?? '') ?>">
+                                <input type="hidden" name="address"       value="<?= h($user['address'] ?? '') ?>">
                                 <div class="row g-3">
                                     <div class="col-md-3">
                                         <label class="form-label small fw-medium">ওজন (kg)</label>

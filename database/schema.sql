@@ -6,11 +6,7 @@
 --  Created   : 2026
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS mediconnect_db
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
 
-USE mediconnect_db;
 
 -- ============================================================
 -- TABLE 1: users
@@ -296,52 +292,6 @@ CREATE TABLE specialities (
 
 
 -- ============================================================
--- TRIGGER: Review insert হলে doctor rating auto update
--- ============================================================
-DELIMITER $$
-
-CREATE TRIGGER trg_update_doctor_rating
-AFTER INSERT ON reviews
-FOR EACH ROW
-BEGIN
-    UPDATE doctors
-    SET
-        rating = (
-            SELECT ROUND(AVG(rating), 2)
-            FROM reviews
-            WHERE doctor_id = NEW.doctor_id AND is_approved = 1
-        ),
-        total_reviews = (
-            SELECT COUNT(*)
-            FROM reviews
-            WHERE doctor_id = NEW.doctor_id AND is_approved = 1
-        )
-    WHERE id = NEW.doctor_id;
-END$$
-
-DELIMITER ;
-
-
--- ============================================================
--- TRIGGER: Appointment complete হলে doctor total_patients বাড়বে
--- ============================================================
-DELIMITER $$
-
-CREATE TRIGGER trg_increment_total_patients
-AFTER UPDATE ON appointments
-FOR EACH ROW
-BEGIN
-    IF NEW.status = 'completed' AND OLD.status != 'completed' THEN
-        UPDATE doctors
-        SET total_patients = total_patients + 1
-        WHERE id = NEW.doctor_id;
-    END IF;
-END$$
-
-DELIMITER ;
-
-
--- ============================================================
 -- SAMPLE SEED DATA (Testing এর জন্য)
 -- ============================================================
 
@@ -477,9 +427,6 @@ WHERE link IN (
 ALTER TABLE users
     ADD COLUMN IF NOT EXISTS remember_token VARCHAR(128) DEFAULT NULL COMMENT '"Remember Me" login token';
 
-    // ============================================================
-//  rtc_signals TABLE (এটা schema.sql এ যোগ করতে হবে)
-// ============================================================
 
 CREATE TABLE rtc_signals (
     id          INT UNSIGNED    NOT NULL AUTO_INCREMENT,

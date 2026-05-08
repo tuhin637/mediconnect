@@ -6,30 +6,8 @@
 require_once '../../../config/constants.php';
 require_once '../../../config/database.php';
 
-// ── Session Debug (APP_DEBUG mode-এ দেখাবে, production-এ নিজে সরাও) ──
-if (defined('APP_DEBUG') && APP_DEBUG) {
-    error_log('[Dashboard] session_id=' . session_id() . ' user_id=' . ($_SESSION['user_id'] ?? 'NONE') . ' role=' . ($_SESSION['user_role'] ?? 'NONE'));
-}
-
-// Session নেই → login এ পাঠাও (header already sent হওয়ার আগে)
-if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
-    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
-    header('Location: ' . APP_URL . '/auth/login.php');
-    exit;
-}
-
-// Role check
-if (($_SESSION['user_role'] ?? '') !== ROLE_DOCTOR) {
-    $role = $_SESSION['user_role'] ?? '';
-    if ($role && in_array($role, ['patient', 'admin'])) {
-        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
-        header('Location: ' . APP_URL . '/app/views/' . $role . '/dashboard.php');
-    } else {
-        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
-        header('Location: ' . APP_URL . '/auth/login.php');
-    }
-    exit;
-}
+require_login();
+require_role(ROLE_DOCTOR);
 
 $userId   = (int)$_SESSION['user_id'];
 
@@ -104,6 +82,17 @@ $recentEarnings = db_rows(
      GROUP BY DATE(paid_at)
      ORDER BY earn_date ASC",
     [$doctorId]
+);
+
+// Notifications
+$unreadNotif = (int) db_value(
+    "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0",
+    [$userId]
+);
+$notifs = db_rows(
+    "SELECT * FROM notifications WHERE user_id = ?
+     ORDER BY created_at DESC LIMIT 8",
+    [$userId]
 );
 
 $pageTitle = 'Doctor Dashboard';
@@ -956,19 +945,49 @@ $pageTitle = 'Doctor Dashboard';
         <div class="dropdown">
             <button class="mc-icon-btn" data-bs-toggle="dropdown">
                 <i class="fa-regular fa-bell"></i>
-                <?php
-                $unreadNotif = 0;
-                if (is_logged_in()) {
-                    $unreadNotif = (int) db_value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0", [$_SESSION['user_id']]);
-                }
-                if ($unreadNotif > 0): ?>
+                <?php if ($unreadNotif > 0): ?>
                 <span class="notif-badge"><?= $unreadNotif ?></span>
                 <?php endif; ?>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                <li><h6 class="dropdown-header">বিজ্ঞপ্তি</h6></li>
-                <li><span class="dropdown-item text-muted small">কোনো নতুন বিজ্ঞপ্তি নেই</span></li>
-            </ul>
+            <div class="dropdown-menu dropdown-menu-end p-0" style="width:340px;border-radius:var(--r);overflow:hidden;">
+                <div style="padding:14px 18px;border-bottom:1px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;">
+                    <span style="font-weight:700;font-size:.9rem;">বিজ্ঞপ্তি</span>
+                    <?php if ($unreadNotif > 0): ?>
+                        <a href="<?= APP_URL ?>/api/notify.php?mark_read=1" style="font-size:.78rem;color:var(--brand);text-decoration:none;font-weight:600;">সব পড়া হয়েছে</a>
+                    <?php endif; ?>
+                </div>
+                <?php if (empty($notifs)): ?>
+                    <div style="text-align:center;padding:28px;color:var(--text-3);font-size:.85rem;">
+                        <i class="fa-solid fa-bell-slash d-block mb-2" style="font-size:1.5rem;opacity:.3;"></i>
+                        কোনো বিজ্ঞপ্তি নেই
+                    </div>
+                <?php else:
+                    $iconMap = [
+                        'appointment'  => ['fa-calendar-check', '#dbeafe', '#2563eb'],
+                        'payment'      => ['fa-money-bill',     '#d1fae5', '#059669'],
+                        'prescription' => ['fa-file-medical',   '#ccfbf1', '#0d9488'],
+                        'system'       => ['fa-bell',           '#fef3c7', '#d97706'],
+                    ];
+                    foreach ($notifs as $n):
+                        $notifHref = !empty($n['link'])
+                            ? APP_URL . '/api/notif-click.php?id=' . $n['id'] . '&goto=' . urlencode(APP_URL . $n['link'])
+                            : '#';
+                        [$ic, $bg, $clr] = $iconMap[$n['type']] ?? ['fa-bell', '#f3f4f6', '#64748b'];
+                ?>
+                <a href="<?= $notifHref ?>"
+                   style="display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border-soft);text-decoration:none;color:inherit;transition:background .15s;<?= $n['is_read'] ? '' : 'background:var(--brand-light);' ?>"
+                   onmouseover="this.style.background='var(--surface-2)'" onmouseout="this.style.background='<?= $n['is_read'] ? 'transparent' : 'var(--brand-light)' ?>'">
+                    <div style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;margin-top:2px;background:<?= $bg ?>;color:<?= $clr ?>;">
+                        <i class="fa-solid <?= $ic ?>"></i>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:.84rem;font-weight:600;color:var(--text);"><?= h($n['title']) ?></div>
+                        <div style="font-size:.75rem;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><?= h(mb_substr($n['message'], 0, 55)) ?>...</div>
+                        <div style="font-size:.7rem;color:var(--text-3);margin-top:3px;"><?= date('d M, h:i A', strtotime($n['created_at'])) ?></div>
+                    </div>
+                </a>
+                <?php endforeach; endif; ?>
+            </div>
         </div>
 
         <!-- User menu -->
@@ -979,7 +998,7 @@ $pageTitle = 'Doctor Dashboard';
                      alt="avatar">
                 <div>
                     <div class="u-name">Dr. <?= h(explode(' ', $doctor['name'])[0]) ?></div>
-                    <div class="u-role">Nephrologist</div>
+                    <div class="u-role"><?= h($doctor['speciality']) ?></div>
                 </div>
                 <i class="fa-solid fa-chevron-down ms-2" style="font-size:.65rem; color:var(--text-3);"></i>
             </div>

@@ -9,8 +9,8 @@ require_once '../config/database.php';
 // Filters from GET
 $search     = trim($_GET['search']     ?? '');
 $speciality = trim($_GET['speciality'] ?? '');
-$min_fee    = (int)($_GET['min_fee']   ?? 0);
-$max_fee    = (int)($_GET['max_fee']   ?? 9999);
+$min_fee    = isset($_GET['min_fee'])  && $_GET['min_fee']  !== '' ? (int)$_GET['min_fee']  : 0;
+$max_fee    = isset($_GET['max_fee'])  && $_GET['max_fee']  !== '' ? (int)$_GET['max_fee']  : 9999;
 $sort       = $_GET['sort']            ?? 'rating';
 $available  = isset($_GET['available']);
 $page       = max(1, (int)($_GET['page'] ?? 1));
@@ -57,6 +57,11 @@ $totalDoctors = (int) db_value(
     $params
 );
 $totalPages = max(1, (int) ceil($totalDoctors / DOCTORS_PER_PAGE));
+
+// Hero stats: সবসময় সব verified doctor এর count দেখাবে (filter ছাড়া)
+$totalDoctorsAll = (int) db_value(
+    "SELECT COUNT(*) FROM doctors d JOIN users u ON d.user_id = u.id WHERE d.is_verified = 1 AND u.is_active = 1"
+);
 
 $doctors = db_rows(
     "SELECT d.id, u.name, u.avatar, u.gender,
@@ -826,7 +831,7 @@ $hasFilters = $search || $speciality || $min_fee > 0 || $max_fee < 9999 || $avai
 
             <div class="hero-stats">
                 <div class="hero-stat">
-                    <span class="num"><?= $totalDoctors ?>+</span>
+                    <span class="num"><?= $totalDoctorsAll ?>+</span>
                     <span class="lbl">বিশেষজ্ঞ ডাক্তার</span>
                 </div>
                 <div class="hero-stat">
@@ -933,7 +938,7 @@ $hasFilters = $search || $speciality || $min_fee > 0 || $max_fee < 9999 || $avai
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                     <button class="filter-toggle-btn" id="filterToggle">
                         <i class="fa-solid fa-sliders"></i> ফিল্টার
-                        <?php if ($hasFilters): ?><span style="background:var(--primary);color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.65rem;"><?= (int)$search + (int)$speciality + (int)($min_fee>0) + (int)($max_fee<9999) + (int)$available ?></span><?php endif; ?>
+                        <?php if ($hasFilters): ?><span style="background:var(--primary);color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.65rem;"><?= (int)!empty($search) + (int)!empty($speciality) + (int)($min_fee>0) + (int)($max_fee<9999) + (int)$available ?></span><?php endif; ?>
                     </button>
                     <div class="results-count">
                         মোট <span><?= $totalDoctors ?></span> জন ডাক্তার পাওয়া গেছে

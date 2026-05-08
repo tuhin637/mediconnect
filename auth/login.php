@@ -54,19 +54,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     set_flash(FLASH_WARNING, 'Account verify করা হয়নি।'); redirect('/auth/verify-otp.php');
                 } else {
                     unset($_SESSION[$lockout_key]);
-                    // Session data আগে set করো, তারপর regenerate (XAMPP Windows fix)
+                    // Session data set করো
                     $_SESSION['user_id']    = $user['id'];
                     $_SESSION['user_name']  = $user['name'];
                     $_SESSION['user_email'] = $user['email'];
                     $_SESSION['user_role']  = $user['role'];
                     $_SESSION['user_avatar']= $user['avatar'] ?? 'default-avatar.png';
-                    // Session ঠিকমতো disk-এ লিখে তারপর redirect করো (XAMPP fix)
-                    session_regenerate_id(false);
+                    session_regenerate_id(true); // true = পুরানো session file মুছবে
                     db_run("UPDATE users SET last_login = NOW() WHERE id = ?", [$user['id']]);
                     if ($remember) { $token=generate_token(64); db_run("UPDATE users SET remember_token = ? WHERE id = ?", [$token,$user['id']]); setcookie('remember_token',$token,time()+(REMEMBER_ME_DAYS*86400),'/','',false,true); }
                     set_flash(FLASH_SUCCESS, 'স্বাগতম, ' . $user['name'] . '! 👋');
                     $dashPath = '/app/views/' . $user['role'] . '/dashboard.php';
-                    session_write_close(); // session disk-এ save করো redirect-এর আগে
                     header('Location: ' . APP_URL . $dashPath);
                     exit;
                 }

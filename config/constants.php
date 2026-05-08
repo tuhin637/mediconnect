@@ -42,8 +42,8 @@ define('ASSET_URL',       APP_URL . '/public/assets');
 define('AVATAR_URL',      ASSET_URL . '/uploads/avatars');
 define('PRESC_URL',       ASSET_URL . '/uploads/prescriptions');
 
-define('DEFAULT_AVATAR',  ASSET_URL . '/img/default-avatar.png');
-define('DEFAULT_DOC_IMG', ASSET_URL . '/img/default-doctor.png');
+define('DEFAULT_AVATAR',  ASSET_URL . '/img/default-avatar.svg');
+define('DEFAULT_DOC_IMG', ASSET_URL . '/img/default-avatar.svg');
 
 
 // ============================================================
@@ -248,7 +248,6 @@ function is_role(string $role): bool {
 function require_login(string $redirect = '/auth/login.php'): void {
     if (!is_logged_in()) {
         set_flash(FLASH_WARNING, 'Login করো।');
-        // Loop ঠেকাতে: যদি ইতোমধ্যে login page-এ থাকি তাহলে redirect করব না
         if (strpos($_SERVER['REQUEST_URI'] ?? '', '/auth/login.php') === false) {
             header('Location: ' . APP_URL . $redirect);
             exit;
@@ -260,14 +259,23 @@ function require_login(string $redirect = '/auth/login.php'): void {
 function require_role(string $role): void {
     require_login();
     if (!is_role($role)) {
-        // Wrong role হলে সেই role-এর নিজের dashboard-এ পাঠাও (loop ঠেকায়)
+        // Wrong role হলে সেই role-এর নিজের dashboard-এ পাঠাও
         $userRole = $_SESSION['user_role'] ?? null;
+        $currentUri = $_SERVER['REQUEST_URI'] ?? '';
+
         if ($userRole) {
-            header('Location: ' . APP_URL . '/app/views/' . $userRole . '/dashboard.php');
+            $targetPath = '/app/views/' . $userRole . '/dashboard.php';
+            // Loop ঠেকাতে: যদি ইতোমধ্যে সেই dashboard-এ থাকি তাহলে redirect করব না
+            if (strpos($currentUri, $targetPath) === false) {
+                header('Location: ' . APP_URL . $targetPath);
+                exit;
+            }
         } else {
-            header('Location: ' . APP_URL . '/auth/login.php');
+            if (strpos($currentUri, '/auth/login.php') === false) {
+                header('Location: ' . APP_URL . '/auth/login.php');
+                exit;
+            }
         }
-        exit;
     }
 }
 
@@ -276,10 +284,6 @@ function h(mixed $value): string {
 }
 
 function redirect(string $path): never {
-    // Redirect আগে session disk-এ save করো (XAMPP race condition fix)
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        session_write_close();
-    }
     header('Location: ' . APP_URL . $path);
     exit;
 }
